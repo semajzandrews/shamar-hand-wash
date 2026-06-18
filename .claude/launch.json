@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "shamar-hand-wash-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "-H", "0.0.0.0", "-p", "3081"],
+      "port": 3081
+    }
+  ]
+}

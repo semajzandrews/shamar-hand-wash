@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+/* ─── DESIGN TOKENS (binding spec + review-swarm fixes, 06-10-2026) ──────────
+   Palette: photographic ink + cream paper + Newark-sunset terracotta amber.
+   --accent-ink is the PAPER-SIDE accent for text: #E86A2C is only 2.75:1 on
+   cream, so any accent TEXT on .paper uses --accent-ink (#9A3D0D, ~5:1).
+   #E86A2C stays for fills, rules, and text on the dark ground (6.15:1). */
+@layer base {
+  :root {
+    /* PALETTE */
+    --bg: #0b0a08;
+    --text: #f2ede2;
+    --muted: #e5ddc8;
+    --surface: #f2ede2;
+    --accent: #e86a2c;
+    --accent-ink: #9a3d0d;
+    --accent-dim: #7a3a18;
+    --accent-glow: #ffb071;
+    --ink: #1a1714;
+    --ink-edge: #e8e0d6;
+    /* Paper-side grays, contrast-floored (≥ ~5:1 on cream) */
+    --ink-soft: rgba(26, 23, 20, 0.66);
+    --ink-soft2: rgba(26, 23, 20, 0.78);
+
+    /* MOTION TOKENS */
+    --ease-bead: cubic-bezier(0.16, 0.84, 0.24, 1);
+    --ease-pass: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-page: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-spec: 90ms;
+    --dur-page: 480ms;
+    --dur-pass: 1.2s;
+    --dur-bead: 1.4s;
+    --dur-idle-bead: 9s;
+  }
+
+  html,
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body), -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Visible keyboard focus on both grounds */
+  :focus-visible {
+    outline: 2px solid var(--accent-glow);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .paper :focus-visible {
+    outline-color: var(--ink);
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--surface);
+  }
+}
+
+/* ─── REVEAL SYSTEM (06-08 lesson: never gate visibility on JS) ────────────── */
+@layer base {
+  @keyframes pass-rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .reveal-armed .reveal {
+    animation: pass-rise var(--dur-pass) var(--ease-pass) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  .reveal-done .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-armed .reveal {
+      animation: none;
+    }
+  }
+}
+
+/* ─── MATERIALS + TYPE ──────────────────────────────────────────────────────── */
+@layer components {
+  /* Cream editorial paper: press grain + sheet vignette, not notebook rules */
+  .paper {
+    background-color: var(--surface);
+    color: var(--ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    box-shadow: inset 0 0 90px rgba(26, 23, 20, 0.05);
+  }
+
+  /* Mono microtype: 12.5px floor (was 11px, below the mobile floor) */
+  .mono {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .editorial {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 0.96;
+  }
+
+  /* ─── DROPCAP-AS-BEAD-WINDOW ─────────────────────────────────────────────── */
+  .dropcap {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 700;
+    font-style: italic;
+    font-size: clamp(140px, 22vw, 240px);
+    line-height: 0.78;
+    letter-spacing: -0.05em;
+    display: inline-block;
+    float: left;
+    margin: 4px 18px -12px -6px;
+    background:
+      radial-gradient(
+        circle at var(--sx, 50%) var(--sy, 45%),
+        rgba(255, 176, 113, 0.92) 0%,
+        rgba(255, 176, 113, 0.42) 6%,
+        rgba(120, 90, 60, 0.18) 16%,
+        rgba(20, 16, 12, 0) 26%
+      ),
+      radial-gradient(
+        ellipse at 32% 28%,
+        rgba(255, 200, 140, 0.32) 0%,
+        rgba(20, 16, 12, 0) 38%
+      ),
+      linear-gradient(160deg, #1a1714 0%, #0b0a08 60%, #080706 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    transition: filter 600ms var(--ease-bead);
+  }
+  .dropcap:hover {
+    filter: brightness(1.08);
+  }
+  @media (max-width: 480px) {
+    .dropcap {
+      font-size: clamp(96px, 26vw, 140px);
+      margin-right: 12px;
+    }
+  }
+
+  /* Letterpress chapter head: REAL deboss — dark bite on the top edge,
+     paper highlight kicked below, ink-gradient fill. True caps (Bodoni Moda
+     has no smcp; synthesized small-caps render thin). */
+  .chapter-head {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: linear-gradient(180deg, #141110 0%, #241f1a 55%, #1a1714 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.55))
+      drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.3));
+  }
+
+  /* Editorial rule line: amber underline that draws in */
+  .rule-amber {
+    position: relative;
+  }
+  .rule-amber::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: -3px;
+    height: 1px;
+    background: var(--accent);
+    transition: right var(--dur-pass) var(--ease-pass);
+  }
+  .rule-amber:hover::after {
+    right: 0;
+  }
+
+  /* Hover micro-physics: the BEAD settle, on cards and plates */
+  .bead-lift {
+    transition:
+      transform var(--dur-page) var(--ease-bead),
+      box-shadow var(--dur-page) var(--ease-bead);
+  }
+  .bead-lift:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Skip link: hidden until focused, folio-chip language */
+  .skip-link {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 100;
+    transform: translateY(-200%);
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--font-mono), monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 12px 16px;
+    border-radius: 999px;
+    transition: transform 200ms var(--ease-page);
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+}
